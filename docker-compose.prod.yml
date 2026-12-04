@@ -55,6 +55,8 @@ services:
       - ./docker/nginx/default.prod.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - app
+    # Le Caddy partagé du serveur (/opt/edge) le joint sur le réseau « edge » : il tient les ports 80/443 et le certificat.
+    networks: [default, edge]
     restart: unless-stopped
 
   db:
@@ -68,23 +70,11 @@ services:
       - db_data:/var/lib/postgresql/data
     restart: unless-stopped
 
-  proxy:
-    image: caddy:2
-    container_name: kcdle_proxy
-    depends_on:
-      - nginx
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    restart: unless-stopped
-
 volumes:
   db_data:
   storage_data:
   discord_data:
-  caddy_data:
-  caddy_config:
+
+networks:
+  edge:
+    external: true
